@@ -1,0 +1,41 @@
+name: macOS CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          persist-credentials: false
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate the project and validate release inputs
+        run: |
+          xcodebuild -version
+          xcodegen generate
+          plutil -lint Config/Info.plist Config/Midair.entitlements
+          bash -n scripts/release.sh
+          git log -1 --check
+      - name: Run XCTest
+        run: |
+          xcodebuild -project Midair.xcodeproj -scheme Midair -configuration Debug \
+            -destination 'platform=macOS' -derivedDataPath build/ci \
+            -parallel-testing-enabled NO test
+      - name: Package and verify universal Release
+        env:
+          MIDAIR_DERIVED_DATA: build/ci
+        run: scripts/release.sh
