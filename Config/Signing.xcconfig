@@ -1,0 +1,10 @@
+// Default: ad-hoc signing so anyone can build without an Apple account.
+// macOS will forget the Accessibility grant after each ad-hoc rebuild.
+// For a stable identity, create Config/Signing.local.xcconfig (gitignored) with e.g.:
+//   CODE_SIGN_IDENTITY = Apple Development
+//   DEVELOPMENT_TEAM = ABCDE12345
+//   CODE_SIGN_STYLE = Automatic
+CODE_SIGN_IDENTITY = -
+CODE_SIGN_STYLE = Manual
+DEVELOPMENT_TEAM =
+#include? "Signing.local.xcconfig"
